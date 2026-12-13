@@ -8,13 +8,14 @@
 <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)">
 <title>The Father</title>
-<meta name="description" content="A book in progress.">
+<meta name="description" content="A book in progress. This book is graphic and adult in nature. It is not for children.">
 <meta property="og:title" content="The Father">
-<meta property="og:description" content="A book in progress.">
+<meta property="og:description" content="A book in progress. This book is graphic and adult in nature. It is not for children.">
 <meta property="og:site_name" content="Bible-Map">
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-light-32.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-dark-32.png" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/thefather/logo-180.png">
+<link rel="apple-touch-icon" href="/thefather/logo-180.png">
+<meta property="og:image" content="https://www.bible-map.com/thefather/logo.jpg">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
@@ -23,13 +24,16 @@ if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;
 var z=localStorage.getItem('thefather.size'),S=["18px","20px","22px","24px","27px","30px","34px"];if(z!==null&&S[+z])document.documentElement.style.setProperty('--size',S[+z])}catch(e){}</script>
 <style>
 :root { color-scheme: light; --page: #f5f3ee; --surface: #fcfbf8; --surface-2: #ede9e0; --ink: #1c1b18; --ink-2: #4d4a43;
-  --muted: #6b675f; --line: #e3dfd5; --line-strong: #c9c3b5; --accent: #1c5cab; --accent-ink: #ffffff; --size: 22px;
+  --muted: #6b675f; --line: #e3dfd5; --line-strong: #c9c3b5; --accent: #1c5cab; --accent-ink: #ffffff;
+  --warn: #9a3412; --warn-bg: #fbece1; --warn-line: #e8b08a; --size: 22px;
   --serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 :root[data-theme="dark"] { color-scheme: dark; --page: #121210; --surface: #1c1b19; --surface-2: #242320; --ink: #f0eee8; --ink-2: #c8c6bc;
-  --muted: #a3a197; --line: #2d2c29; --line-strong: #46443f; --accent: #6ea6ef; --accent-ink: #0e1a2b; }
+  --muted: #a3a197; --line: #2d2c29; --line-strong: #46443f; --accent: #6ea6ef; --accent-ink: #0e1a2b;
+  --warn: #f4a46e; --warn-bg: #2b1e16; --warn-line: #6e4126; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --page: #121210; --surface: #1c1b19; --surface-2: #242320; --ink: #f0eee8; --ink-2: #c8c6bc;
-  --muted: #a3a197; --line: #2d2c29; --line-strong: #46443f; --accent: #6ea6ef; --accent-ink: #0e1a2b; } }
+  --muted: #a3a197; --line: #2d2c29; --line-strong: #46443f; --accent: #6ea6ef; --accent-ink: #0e1a2b;
+  --warn: #f4a46e; --warn-bg: #2b1e16; --warn-line: #6e4126; } }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--serif); line-height: 1.65; overflow-wrap: break-word; }
@@ -65,6 +69,13 @@ h2 .when { display: block; margin-bottom: 0.35em; font: 600 0.58em/1.3 var(--san
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary small { color: inherit; opacity: 0.88; }
 .book h1 { margin-bottom: 0.3em; font-size: 2.6em; }
+.book h1.logo { margin: 4px 0 0.6em; font-size: 1em; line-height: 0; }
+.logo img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.warning { display: flex; gap: 0.6em; align-items: flex-start; margin: 0 0 1.8em; padding: 0.75em 0.9em; border: 2px solid var(--warn-line);
+  border-radius: 14px; background: var(--warn-bg); font: 0.8em/1.45 var(--sans); }
+.warning svg { flex: none; width: 1.6em; height: 1.6em; color: var(--warn); }
+.warning p { margin: 0; }
+.warning strong { display: block; color: var(--warn); font-weight: 700; }
 .lede { margin: 0 0 1.4em; color: var(--ink-2); }
 .toc { display: grid; gap: 14px; margin: 0 0 2.4em; padding: 0; list-style: none; }
 .toc a { display: block; padding: 0.7em 0.85em; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; }
@@ -87,8 +98,9 @@ footer a { color: inherit; }
 </div>
 </header>
 <main class="book">
+<h1 class="logo"><img src="/thefather/logo-wide.jpg" alt="The Father" width="666" height="318"></h1>
 <p class="kicker">A book in progress</p>
-<h1>The Father</h1>
+<div class="warning" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5m0 3v.01"/></svg><p><strong>Warning</strong>This book is graphic and adult in nature. It is not for children.</p></div>
 <p class="lede">Tap a chapter to start reading.</p>
 <ol class="toc">
 <li><a href="/thefather/abba"><span class="label">Chapter 1</span><span class="title">Abba</span><span class="meta">Matthew 1 · about 3 minutes</span></a></li>
@@ -97,9 +109,9 @@ footer a { color: inherit; }
 </ol>
 <h2 class="section">Read it as a PDF</h2>
 <div class="downloads">
-<a class="btn" href="/thefather/the-father.pdf" download="The Father.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><small>PDF sized for a phone · 188 KB</small>The whole book so far</span></a>
-<a class="btn" href="/thefather/the-father-abba.pdf" download="The Father - Abba.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><small>PDF sized for a phone · 121 KB</small>Abba</span></a>
-<a class="btn" href="/thefather/the-father-brutus.pdf" download="The Father - Brutus.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><small>PDF sized for a phone · 142 KB</small>Brutus</span></a>
+<a class="btn" href="/thefather/the-father.pdf" download="The Father.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><small>PDF sized for a phone · 240 KB</small>The whole book so far</span></a>
+<a class="btn" href="/thefather/the-father-abba.pdf" download="The Father - Abba.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><small>PDF sized for a phone · 130 KB</small>Abba</span></a>
+<a class="btn" href="/thefather/the-father-brutus.pdf" download="The Father - Brutus.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><small>PDF sized for a phone · 153 KB</small>Brutus</span></a>
 </div>
 </main>
 

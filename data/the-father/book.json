@@ -1,6 +1,12 @@
 {
   "title": "The Father",
   "kicker": "A book in progress",
+  "warning": "This book is graphic and adult in nature. It is not for children.",
+  "logo": {
+    "banner": { "file": "logo-wide.jpg", "width": 666, "height": 318 },
+    "square": "logo.jpg",
+    "icon": "logo-180.png"
+  },
   "chapters": [
     { "slug": "abba", "title": "Abba", "label": "Chapter 1", "source": "Abba.docx" },
     { "gap": "More chapters are being written." },

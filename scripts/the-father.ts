@@ -21,6 +21,7 @@ import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { strFromU8, unzipSync } from 'fflate'
+import { SITE } from '../src/config/site'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DATA = path.join(ROOT, 'data', 'the-father')
@@ -29,7 +30,15 @@ const BASE = '/thefather'
 
 type Chapter = { slug: string; title: string; label: string; source: string }
 type Entry = Chapter | { gap: string }
-type Book = { title: string; kicker: string; chapters: Entry[] }
+type Book = {
+  title: string
+  kicker: string
+  /** Shown on the contents page, at the top of every chapter, in every PDF and in link previews. */
+  warning?: string
+  /** Files in public/thefather: a wide banner for the contents page and the PDF cover, a square for link previews, and an icon. */
+  logo?: { banner: { file: string; width: number; height: number }; square: string; icon: string }
+  chapters: Entry[]
+}
 
 const isChapter = (e: Entry): e is Chapter => 'slug' in e
 const book = JSON.parse(fs.readFileSync(path.join(DATA, 'book.json'), 'utf8')) as Book
@@ -231,11 +240,13 @@ const FONTS =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap'
 
 const DARK = `color-scheme: dark; --page: #121210; --surface: #1c1b19; --surface-2: #242320; --ink: #f0eee8; --ink-2: #c8c6bc;
-  --muted: #a3a197; --line: #2d2c29; --line-strong: #46443f; --accent: #6ea6ef; --accent-ink: #0e1a2b;`
+  --muted: #a3a197; --line: #2d2c29; --line-strong: #46443f; --accent: #6ea6ef; --accent-ink: #0e1a2b;
+  --warn: #f4a46e; --warn-bg: #2b1e16; --warn-line: #6e4126;`
 
 const CSS = `
 :root { color-scheme: light; --page: #f5f3ee; --surface: #fcfbf8; --surface-2: #ede9e0; --ink: #1c1b18; --ink-2: #4d4a43;
-  --muted: #6b675f; --line: #e3dfd5; --line-strong: #c9c3b5; --accent: #1c5cab; --accent-ink: #ffffff; --size: ${SIZES[DEFAULT_SIZE]};
+  --muted: #6b675f; --line: #e3dfd5; --line-strong: #c9c3b5; --accent: #1c5cab; --accent-ink: #ffffff;
+  --warn: #9a3412; --warn-bg: #fbece1; --warn-line: #e8b08a; --size: ${SIZES[DEFAULT_SIZE]};
   --serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 :root[data-theme="dark"] { ${DARK} }
@@ -275,6 +286,13 @@ h2 .when { display: block; margin-bottom: 0.35em; font: 600 0.58em/1.3 var(--san
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary small { color: inherit; opacity: 0.88; }
 .book h1 { margin-bottom: 0.3em; font-size: 2.6em; }
+.book h1.logo { margin: 4px 0 0.6em; font-size: 1em; line-height: 0; }
+.logo img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.warning { display: flex; gap: 0.6em; align-items: flex-start; margin: 0 0 1.8em; padding: 0.75em 0.9em; border: 2px solid var(--warn-line);
+  border-radius: 14px; background: var(--warn-bg); font: 0.8em/1.45 var(--sans); }
+.warning svg { flex: none; width: 1.6em; height: 1.6em; color: var(--warn); }
+.warning p { margin: 0; }
+.warning strong { display: block; color: var(--warn); font-weight: 700; }
 .lede { margin: 0 0 1.4em; color: var(--ink-2); }
 .toc { display: grid; gap: 14px; margin: 0 0 2.4em; padding: 0; list-style: none; }
 .toc a { display: block; padding: 0.7em 0.85em; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; }
@@ -303,11 +321,26 @@ document.documentElement.style.setProperty('--size',S[i]);try{localStorage.setIt
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  warning:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5m0 3v.01"/></svg>',
   download:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
 }
 
+const warningBox = () =>
+  book.warning ? `<div class="warning" role="note">${ICON.warning}<p><strong>Warning</strong>${escapeHtml(book.warning)}</p></div>` : ''
+
+const HEAD_ICONS = book.logo
+  ? `<link rel="icon" type="image/png" sizes="180x180" href="${BASE}/${book.logo.icon}">
+<link rel="apple-touch-icon" href="${BASE}/${book.logo.icon}">
+<meta property="og:image" content="${SITE.url}${BASE}/${book.logo.square}">
+<meta name="twitter:card" content="summary">`
+  : `<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-light-32.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-dark-32.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">`
+
 function page(o: { title: string; description: string; back: boolean; main: string; after?: string }) {
+  const description = [o.description, book.warning].filter(Boolean).join(' ')
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -318,13 +351,11 @@ function page(o: { title: string; description: string; back: boolean; main: stri
 <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)">
 <title>${escapeHtml(o.title)}</title>
-<meta name="description" content="${escapeHtml(o.description)}">
+<meta name="description" content="${escapeHtml(description)}">
 <meta property="og:title" content="${escapeHtml(o.title)}">
-<meta property="og:description" content="${escapeHtml(o.description)}">
+<meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:site_name" content="Bible-Map">
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-light-32.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-dark-32.png" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+${HEAD_ICONS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
@@ -384,6 +415,7 @@ function chapterPage(b: Built) {
     main: `<main>
 <p class="kicker">${escapeHtml(b.chapter.label)}</p>
 <h1>${escapeHtml(b.chapter.title)}</h1>
+${warningBox()}
 ${renderBlocks(b.blocks)}
 </main>`,
     after: `<nav class="after" aria-label="Keep reading">\n${after.join('\n')}\n</nav>`,
@@ -402,8 +434,14 @@ function indexPage(built: Built[]) {
     description: `${book.kicker}.`,
     back: false,
     main: `<main class="book">
-<p class="kicker">${escapeHtml(book.kicker)}</p>
-<h1>${escapeHtml(book.title)}</h1>
+${
+      book.logo
+        ? `<h1 class="logo"><img src="${BASE}/${book.logo.banner.file}" alt="${escapeHtml(book.title)}" width="${book.logo.banner.width}" height="${book.logo.banner.height}"></h1>
+<p class="kicker">${escapeHtml(book.kicker)}</p>`
+        : `<p class="kicker">${escapeHtml(book.kicker)}</p>
+<h1>${escapeHtml(book.title)}</h1>`
+    }
+${warningBox()}
 <p class="lede">Tap a chapter to start reading.</p>
 <ol class="toc">
 ${toc.join('\n')}
@@ -438,6 +476,13 @@ h2 .when { display: block; margin-bottom: 0.3em; font: 600 0.6em/1.3 "Segoe UI",
 .pause { text-align: center; letter-spacing: 0.4em; color: #4d4a43; }
 .chapter + .chapter, .cover + .chapter { break-before: page; }
 .cover { padding-top: 1.2in; }
+.cover.with-logo { padding-top: 0.1in; }
+.cover .logo { display: block; width: 100%; height: auto; margin: 0 0 0.6em; border-radius: 6pt; }
+.warning { display: flex; gap: 0.5em; align-items: flex-start; margin: 0 0 1.3em; padding: 0.55em 0.7em; border: 1.5pt solid #e8b08a; border-radius: 8pt;
+  background: #fbece1; font: 0.74em/1.4 "Segoe UI", Roboto, sans-serif; break-inside: avoid; }
+.warning svg { flex: none; width: 1.5em; height: 1.5em; color: #9a3412; }
+.warning p { margin: 0; }
+.warning strong { display: block; color: #9a3412; }
 .cover h1 { margin-bottom: 0.25em; font-size: 2.4em; }
 .contents { margin: 2.2em 0 0; padding: 0; list-style: none; }
 .contents li { margin: 0 0 0.8em; }
@@ -455,10 +500,20 @@ function printDoc(title: string, body: string) {
 const printChapter = (b: Built, inBook: boolean) => `<section class="chapter">
 <p class="kicker">${inBook ? '' : `${escapeHtml(book.title)} · `}${escapeHtml(b.chapter.label)}</p>
 <h1>${escapeHtml(b.chapter.title)}</h1>
+${inBook ? '' : warningBox()}
 ${renderBlocks(b.blocks)}
 </section>`
 
 const CLOSING = `<p class="closing">Read more of ${escapeHtml(book.title)} at bible-map.com${BASE}</p>`
+
+/** The opening of the book PDF's first page: the logo (carried inside the PDF) or the title, then the warning. */
+function cover() {
+  const kicker = `<p class="kicker">${escapeHtml(book.kicker)}</p>`
+  if (!book.logo) return `<section class="cover">${kicker}<h1>${escapeHtml(book.title)}</h1>${warningBox()}`
+  const file = book.logo.banner.file
+  const src = `data:image/${/\.png$/i.test(file) ? 'png' : 'jpeg'};base64,${fs.readFileSync(path.join(OUT, file)).toString('base64')}`
+  return `<section class="cover with-logo"><img class="logo" src="${src}" alt="${escapeHtml(book.title)}">${kicker}${warningBox()}`
+}
 
 function printJobs(built: Built[]) {
   const jobs = built.map((b) => ({
@@ -477,7 +532,7 @@ function printJobs(built: Built[]) {
     file: path.join(OUT, pdfName()),
     html: printDoc(
       book.title,
-      `<section class="cover"><p class="kicker">${escapeHtml(book.kicker)}</p><h1>${escapeHtml(book.title)}</h1><ol class="contents">${contents}</ol></section>${sections.join('')}${CLOSING}`,
+      `${cover()}<ol class="contents">${contents}</ol></section>${sections.join('')}${CLOSING}`,
     ),
   })
   return jobs
