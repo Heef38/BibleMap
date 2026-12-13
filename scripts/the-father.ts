@@ -256,14 +256,28 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--serif); line-height: 1.65; overflow-wrap: break-word; }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.bar { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 0 auto; padding: 8px 12px; font: 600 18px/1.2 var(--sans); }
-.bar .back { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; border-radius: 12px; text-decoration: none; }
+.bar { max-width: 760px; margin: 0 auto; padding: 8px 12px; font: 600 18px/1.2 var(--sans); }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bar .back { margin-bottom: 4px; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; border-radius: 12px; text-decoration: none; }
 .bar .back svg { width: 22px; height: 22px; }
-.size { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.size { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .size button { min-width: 54px; min-height: 48px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px;
   background: var(--surface); color: var(--ink); font: 600 17px/1 var(--sans); cursor: pointer; }
 .size button.up { font-size: 23px; }
 .size button:disabled { opacity: 0.35; cursor: default; }
+.theme { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink);
+  font: 600 17px/1 var(--sans); cursor: pointer; }
+.theme span { align-items: center; gap: 8px; }
+.theme svg { width: 22px; height: 22px; }
+/* The button names the mode it switches to, so it reads right before any script runs. */
+.theme .to-dark { display: inline-flex; }
+.theme .to-light { display: none; }
+:root[data-theme="dark"] .theme .to-dark { display: none; }
+:root[data-theme="dark"] .theme .to-light { display: inline-flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme .to-dark { display: none; }
+  :root:not([data-theme="light"]) .theme .to-light { display: inline-flex; }
+}
 main { max-width: 760px; margin: 0 auto; padding: 16px 20px 8px; font-size: var(--size); }
 .kicker { margin: 0 0 0.35em; font: 600 0.72em/1.3 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 h1 { margin: 0 0 0.9em; font-size: 2.1em; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; }
@@ -306,8 +320,9 @@ footer { max-width: 760px; margin: 0 auto; padding: 28px 20px 44px; text-align: 
 footer a { color: inherit; }
 `
 
-// Before first paint: the site's light or dark choice, and the reader's text size.
-const HEAD_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('biblemap.settings')||'{}'),t=s&&s.state&&s.state.theme;
+// Before first paint: light or dark (the reader's choice here, else the site's, else the phone's), and the text size.
+const HEAD_SCRIPT = `try{var t=localStorage.getItem('thefather.theme');
+if(t!=='light'&&t!=='dark'){var s=JSON.parse(localStorage.getItem('biblemap.settings')||'{}');t=s&&s.state&&s.state.theme}
 if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;
 var z=localStorage.getItem('thefather.size'),S=${JSON.stringify(SIZES)};if(z!==null&&S[+z])document.documentElement.style.setProperty('--size',S[+z])}catch(e){}`
 
@@ -318,7 +333,16 @@ function show(){bs.forEach(function(b){b.disabled=+b.dataset.step<0?i===0:i===S.
 bs.forEach(function(b){b.addEventListener('click',function(){i=Math.max(0,Math.min(S.length-1,i+(+b.dataset.step)));
 document.documentElement.style.setProperty('--size',S[i]);try{localStorage.setItem(k,String(i))}catch(e){}show()})});show()})()`
 
+const THEME_SCRIPT = `(function(){var d=document.documentElement,b=document.querySelector('[data-theme-toggle]'),mq=matchMedia('(prefers-color-scheme: dark)');
+function now(){return d.dataset.theme||(mq.matches?'dark':'light')}
+function show(){var t=now();b.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');
+document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'#121210':'#f5f3ee'})}
+b.addEventListener('click',function(){var t=now()==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('thefather.theme',t)}catch(e){}show()});
+if(mq.addEventListener)mq.addEventListener('change',show);show()})()`
+
 const ICON = {
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2M4.6 4.6 6 6m12 12 1.4 1.4M2.5 12h2m15 0h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   warning:
@@ -365,15 +389,19 @@ ${HEAD_ICONS}
 <body>
 <header class="bar">
 ${o.back ? `<a class="back" href="${BASE}">${ICON.back}All chapters</a>` : ''}
+<div class="controls">
 <div class="size" role="group" aria-label="Text size">Text size
 <button type="button" data-step="-1" aria-label="Smaller text">A−</button>
 <button type="button" class="up" data-step="1" aria-label="Larger text">A+</button>
+</div>
+<button type="button" class="theme" data-theme-toggle aria-label="Switch to dark mode"><span class="to-dark">${ICON.moon}Dark</span><span class="to-light">${ICON.sun}Light</span></button>
 </div>
 </header>
 ${o.main}
 ${o.after ?? ''}
 <footer><a href="/">bible-map.com</a></footer>
 <script>${SIZE_SCRIPT}</script>
+<script>${THEME_SCRIPT}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
