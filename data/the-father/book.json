@@ -1,0 +1,9 @@
+{
+  "title": "The Father",
+  "kicker": "A book in progress",
+  "chapters": [
+    { "slug": "abba", "title": "Abba", "label": "Chapter 1", "source": "Abba.docx" },
+    { "gap": "More chapters are being written." },
+    { "slug": "brutus", "title": "Brutus", "label": "The last chapter", "source": "Brutus.docx" }
+  ]
+}

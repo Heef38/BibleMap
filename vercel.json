@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "rewrites": [
+    { "source": "/thefather", "destination": "/thefather/index.html" },
+    { "source": "/thefather/", "destination": "/thefather/index.html" },
+    { "source": "/thefather/:chapter([a-z0-9-]+)", "destination": "/thefather/:chapter.html" },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
@@ -33,7 +36,7 @@
       ]
     },
     {
-      "source": "/(madepurely|downloads/.*)",
+      "source": "/(madepurely|thefather|thefather/.*|downloads/.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
